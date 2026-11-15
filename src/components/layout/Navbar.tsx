@@ -42,7 +42,7 @@ export function Navbar() {
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
         scrolled
           ? 'border-b border-ink/10 bg-white/85 py-3 text-ink backdrop-blur-xl'
-          : 'py-4 text-ink md:bg-gradient-to-b md:from-obsidian/55 md:via-obsidian/20 md:to-transparent md:text-white sm:py-5'
+          : 'bg-gradient-to-b from-obsidian/55 via-obsidian/20 to-transparent py-4 text-white sm:py-5'
       }`}
     >
       <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-12">
