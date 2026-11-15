@@ -1,0 +1,10 @@
+node_modules
+.next
+raw_media
+.git
+.gitignore
+docs
+*.log
+.env*
+npm-debug.log*
+.DS_Store

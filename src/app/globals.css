@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #faf9f5;
+  --surface: #efebe3;
+  --ink: #141816;
+  --slate: #5a615d;
+  --bronze: #b6895b;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  /* overflow-x: clip keeps position: sticky and GSAP ScrollTrigger pin working */
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(182, 137, 91, 0.24);
+  color: var(--ink);
+}
+
+/* Liquid Glass Bezel inspired by White Desert OUR CAMPS */
+.liquid-glass-bezel {
+  position: relative;
+  border-radius: 0.75rem;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.1) 55%,
+    rgba(212, 176, 138, 0.18) 100%
+  );
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.55),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 20px rgba(255, 255, 255, 0.14),
+    0 24px 60px rgba(20, 24, 22, 0.38);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.45s ease;
+}
+
+@media (hover: hover) {
+  .liquid-glass-bezel:hover {
+    box-shadow:
+      inset 1px 1px 0 rgba(255, 255, 255, 0.72),
+      inset -1px -1px 0 rgba(255, 255, 255, 0.35),
+      inset 0 0 26px rgba(255, 255, 255, 0.22),
+      0 32px 80px rgba(20, 24, 22, 0.48);
+  }
+}
+
+/* Light frosted glass pill for map cards and floating HUDs */
+.alpine-glass {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(20, 24, 22, 0.1);
+}
+
+/* Hide scrollbars inside horizontal pill strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
