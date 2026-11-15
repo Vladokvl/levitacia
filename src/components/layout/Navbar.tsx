@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { LevitaciaWordmark } from '@/components/brand/LevitaciaWordmark';
 import { RESORT_LINKS } from '@/data/resortData';
@@ -15,12 +15,35 @@ const NAV_ITEMS = [
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const lastYRef = useRef(0);
   const { lenis } = useLenis();
 
   useEffect(() => {
+    lastYRef.current = Math.max(window.scrollY, 0);
+
     const onScroll = () => {
-      setScrolled(window.scrollY > 36);
+      const y = Math.max(window.scrollY, 0);
+      setScrolled(y > 36);
+
+      if (y <= 36) {
+        setHidden(false);
+        lastYRef.current = y;
+        return;
+      }
+
+      const delta = y - lastYRef.current;
+      if (Math.abs(delta) < 6) return;
+
+      if (delta > 0 && y > 96) {
+        setHidden(true);
+      } else if (delta < 0) {
+        setHidden(false);
+      }
+
+      lastYRef.current = y;
     };
+
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -39,7 +62,9 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ease-out will-change-transform ${
+        hidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'
+      } ${
         scrolled
           ? 'border-b border-ink/10 bg-white/85 py-3 text-ink backdrop-blur-xl'
           : 'bg-gradient-to-b from-obsidian/55 via-obsidian/20 to-transparent py-4 text-white sm:py-5'
