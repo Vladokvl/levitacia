@@ -1,21 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import { Montserrat, JetBrains_Mono } from 'next/font/google';
+import '@fontsource-variable/montserrat';
+import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 import { LenisProvider } from '@/context/LenisContext';
-
-const montserrat = Montserrat({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-sans',
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['400', '500'],
-  variable: '--font-mono',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://levitacia.zhovtok.work'),
@@ -46,10 +33,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="uk"
-      className={`${montserrat.variable} ${jetbrainsMono.variable}`}
-    >
+    <html lang="uk">
       <body className="bg-canvas font-sans text-ink antialiased">
         <LenisProvider>{children}</LenisProvider>
       </body>

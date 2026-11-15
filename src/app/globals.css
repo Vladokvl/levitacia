@@ -3,6 +3,8 @@
 @tailwind utilities;
 
 :root {
+  --font-sans: 'Montserrat Variable';
+  --font-mono: 'JetBrains Mono Variable';
   --bg: #faf9f5;
   --surface: #efebe3;
   --ink: #141816;
