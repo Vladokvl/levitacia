@@ -68,6 +68,17 @@ body {
   border: 1px solid rgba(20, 24, 22, 0.1);
 }
 
+/* Safe full-viewport heights preventing mobile browser toolbar zoom/peek glitches */
+.h-lvh-screen {
+  height: 100vh;
+  height: 100lvh;
+}
+
+.h-svh-screen {
+  height: 100vh;
+  height: 100svh;
+}
+
 /* Hide scrollbars inside horizontal pill strips */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

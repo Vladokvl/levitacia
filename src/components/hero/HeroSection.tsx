@@ -64,12 +64,12 @@ export function HeroSection({ cloudsRevealed }: HeroSectionProps) {
   return (
       <section
         id="hero-section"
-        className="relative flex min-h-[100dvh] w-full overflow-hidden bg-obsidian text-white"
+        className="h-lvh-screen relative flex min-h-[620px] w-full overflow-hidden bg-obsidian text-white"
       >
         {/* Reversed cloud exit curtain (Whiteout -> billowing clouds descending off screen) */}
         <CloudReveal isRevealed={cloudsRevealed} />
 
-        {/* Full-bleed hero video across BOTH Mobile and Desktop (cropped cleanly on PC) */}
+        {/* Full-bleed hero video locked to 100lvh so mobile URL-bar collapse never zooms video */}
         <div className="absolute inset-0 z-0 overflow-hidden">
           <video
             ref={videoRef}
@@ -93,8 +93,8 @@ export function HeroSection({ cloudsRevealed }: HeroSectionProps) {
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-ink/75 via-ink/25 to-transparent lg:inset-0 lg:h-auto lg:bg-gradient-to-tr lg:from-obsidian/75 lg:via-obsidian/20 lg:to-transparent" />
         </div>
 
-        {/* Main layout container: Mobile top-over-house + bottom buttons, Desktop full-bleed bottom-left */}
-        <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[1440px] flex-col px-5 pb-9 pt-[204px] sm:px-8 sm:pt-48 lg:justify-end lg:px-12 lg:pb-16 lg:pt-32">
+        {/* Main layout container: Mobile svh fits cleanly above bottom browser bar, Desktop full lvh */}
+        <div className="h-svh-screen lg:h-lvh-screen relative z-10 mx-auto flex min-h-[580px] w-full max-w-[1440px] flex-col px-5 pb-9 pt-[196px] sm:px-8 sm:pt-48 lg:justify-end lg:px-12 lg:pb-16 lg:pt-32">
           <div className="flex w-full max-w-xl flex-1 flex-col items-center justify-between self-center text-center text-white lg:max-w-2xl lg:flex-none lg:items-start lg:justify-end lg:self-start lg:text-left">
             <div>
               <h1 className="font-sans text-[34px] font-normal leading-[1.06] tracking-[-0.025em] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)] sm:text-5xl lg:text-[62px] lg:leading-[1.04]">

@@ -100,7 +100,7 @@ export function CloudReveal({ isRevealed }: CloudRevealProps) {
       {/* Wave 3: Deep bright alpine cloud mass (flipped vertically so solid white sits on top, puffs on bottom edge) */}
       <div
         ref={wave3Ref}
-        className="absolute -left-[10vw] top-0 h-[155dvh] w-[120vw] will-change-transform"
+        className="absolute -left-[10vw] top-0 h-[155lvh] w-[120vw] will-change-transform"
       >
         <Image
           src="/media/clouds/cloud-wave-3.webp"
@@ -114,7 +114,7 @@ export function CloudReveal({ isRevealed }: CloudRevealProps) {
       {/* Wave 2: Surging bright cumulus billows */}
       <div
         ref={wave2Ref}
-        className="absolute -left-[10vw] top-0 h-[155dvh] w-[120vw] will-change-transform"
+        className="absolute -left-[10vw] top-0 h-[155lvh] w-[120vw] will-change-transform"
       >
         <Image
           src="/media/clouds/cloud-wave-2.webp"
@@ -128,7 +128,7 @@ export function CloudReveal({ isRevealed }: CloudRevealProps) {
       {/* Wave 1: Foreground cloud wave */}
       <div
         ref={wave1Ref}
-        className="absolute -left-[10vw] top-0 h-[155dvh] w-[120vw] will-change-transform"
+        className="absolute -left-[10vw] top-0 h-[155lvh] w-[120vw] will-change-transform"
       >
         <Image
           src="/media/clouds/cloud-wave-1.webp"

@@ -9,6 +9,7 @@ import { StaggeredBackdropWipe } from './StaggeredBackdropWipe';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ ignoreMobileResize: true });
 }
 
 /**
@@ -182,7 +183,7 @@ export function OurStaysSection() {
             e.currentTarget.scrollLeft = 0;
           }
         }}
-        className="relative h-[100svh] min-h-[620px] w-full overflow-hidden bg-obsidian select-none"
+        className="h-lvh-screen relative min-h-[620px] w-full overflow-hidden bg-obsidian select-none"
       >
         {/* Full-screen backdrop transitions */}
         <StaggeredBackdropWipe
