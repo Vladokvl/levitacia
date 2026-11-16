@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { RESORT_LINKS, RESORT_META } from '@/data/resortData';
 import { useLenis } from '@/context/LenisContext';
@@ -15,17 +15,28 @@ const HERO_PLAYBACK_RATE = 1.4;
 export function HeroSection({ cloudsRevealed }: HeroSectionProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hasPlayedOnceRef = useRef(false);
+  const [videoSrc, setVideoSrc] = useState<string | null>(null);
   const { lenis } = useLenis();
 
   useEffect(() => {
+    const isMobileViewport = window.matchMedia('(max-width: 767px)').matches;
+    setVideoSrc(
+      isMobileViewport
+        ? '/media/hero/levitacia-hero-mobile.mp4'
+        : '/media/hero/levitacia-hero.mp4'
+    );
+  }, []);
+
+  useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !videoSrc) return;
     video.muted = true;
     video.defaultMuted = true;
     video.playbackRate = HERO_PLAYBACK_RATE;
+    video.load();
     // Pre-prime first frame while behind whiteout/clouds without playing prematurely
     video.pause();
-  }, []);
+  }, [videoSrc]);
 
   useEffect(() => {
     if (!cloudsRevealed || hasPlayedOnceRef.current) return;
@@ -73,6 +84,7 @@ export function HeroSection({ cloudsRevealed }: HeroSectionProps) {
         <div className="absolute inset-0 z-0 overflow-hidden">
           <video
             ref={videoRef}
+            src={videoSrc ?? undefined}
             muted
             loop
             playsInline
@@ -85,9 +97,7 @@ export function HeroSection({ cloudsRevealed }: HeroSectionProps) {
               e.currentTarget.playbackRate = HERO_PLAYBACK_RATE;
             }}
             className="h-full w-full object-cover object-center lg:object-[50%_56%]"
-          >
-            <source src="/media/hero/levitacia-hero.mp4" type="video/mp4" />
-          </video>
+          />
 
           {/* Subtle contrast scrims preserving open sky/architecture while grounding white typography */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-ink/75 via-ink/25 to-transparent lg:inset-0 lg:h-auto lg:bg-gradient-to-tr lg:from-obsidian/75 lg:via-obsidian/20 lg:to-transparent" />

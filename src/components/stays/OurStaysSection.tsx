@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { STAYS_DATA } from '@/data/resortData';
+import { useLenis } from '@/context/LenisContext';
 import { StayGlassCard } from './StayGlassCard';
 import { StaggeredBackdropWipe } from './StaggeredBackdropWipe';
 
@@ -14,9 +15,9 @@ if (typeof window !== 'undefined') {
 
 /**
  * "OUR STAYS" Section modeled after White Desert's "OUR CAMPS":
- * 1. Pinned 100svh viewport
- * 2. Intro panel ("НАШІ ОБ'ЄКТИ") -> 3-column staggered vertical wipe reveals second Carpathian backdrop
- * 3. Horizontal scrub through 3 Liquid-Glass stay cards
+ * 1. Pinned 100lvh viewport
+ * 2. Intro panel ("НАШЕ ПРОЖИВАННЯ") -> 3-column staggered vertical wipe reveals second Carpathian backdrop
+ * 3. Horizontal scrub through 3 Liquid-Glass stay cards (supports vertical scroll + horizontal touch swipe & trackpad wheel)
  * 4. Concluding atmospheric quote panel
  */
 export function OurStaysSection() {
@@ -28,6 +29,10 @@ export function OurStaysSection() {
   const counterRefs = useRef<(HTMLDivElement | null)[]>([]);
   const mask2Ref = useRef<HTMLDivElement>(null);
   const counter2Ref = useRef<HTMLDivElement>(null);
+  const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
+  const { lenis } = useLenis();
+  const lenisRef = useRef(lenis);
+  lenisRef.current = lenis;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -161,6 +166,8 @@ export function OurStaysSection() {
           0.58
         );
       }
+
+      scrollTriggerRef.current = tl.scrollTrigger ?? null;
     }, section);
 
     const refreshRaf = requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -168,9 +175,111 @@ export function OurStaysSection() {
     window.addEventListener('load', onLoad);
 
     return () => {
+      scrollTriggerRef.current = null;
       cancelAnimationFrame(refreshRaf);
       window.removeEventListener('load', onLoad);
       ctx.revert();
+    };
+  }, []);
+
+  // Support horizontal touch swipe (phones/tablets) and two-finger horizontal wheel (trackpads)
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const scrollToClamped = (targetY: number, duration = 0) => {
+      const st = scrollTriggerRef.current;
+      if (!st) return;
+      const clamped = Math.max(st.start, Math.min(st.end, targetY));
+      const activeLenis = lenisRef.current;
+      if (activeLenis) {
+        if (duration > 0) {
+          activeLenis.scrollTo(clamped, { duration, force: true });
+        } else {
+          activeLenis.scrollTo(clamped, { immediate: true, force: true });
+        }
+      } else {
+        window.scrollTo({ top: clamped, behavior: duration > 0 ? 'smooth' : 'auto' });
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      const st = scrollTriggerRef.current;
+      if (!st || !st.isActive) return;
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 1) return;
+
+      e.preventDefault();
+      scrollToClamped(window.scrollY + e.deltaX * 1.15);
+    };
+
+    let startX = 0;
+    let startY = 0;
+    let prevX = 0;
+    let prevTime = 0;
+    let velocity = 0;
+    let axis: 'x' | 'y' | null = null;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      startX = t.clientX;
+      startY = t.clientY;
+      prevX = t.clientX;
+      prevTime = performance.now();
+      velocity = 0;
+      axis = null;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const st = scrollTriggerRef.current;
+      if (!st) return;
+
+      const t = e.touches[0];
+      if (axis === null) {
+        const dxTotal = Math.abs(t.clientX - startX);
+        const dyTotal = Math.abs(t.clientY - startY);
+        if (dxTotal < 7 && dyTotal < 7) return;
+        axis = dxTotal > dyTotal * 1.1 ? 'x' : 'y';
+      }
+
+      if (axis !== 'x') return;
+
+      const inRange = st.isActive || (window.scrollY >= st.start - 48 && window.scrollY <= st.end + 48);
+      if (!inRange) return;
+
+      if (e.cancelable) e.preventDefault();
+
+      const now = performance.now();
+      const dt = Math.max(now - prevTime, 8);
+      const stepX = prevX - t.clientX;
+      velocity = stepX / dt;
+      prevX = t.clientX;
+      prevTime = now;
+
+      scrollToClamped(window.scrollY + stepX * 1.35);
+    };
+
+    const onTouchEnd = () => {
+      if (axis === 'x' && Math.abs(velocity) > 0.15) {
+        scrollToClamped(window.scrollY + velocity * 280, 0.45);
+      }
+      axis = null;
+      velocity = 0;
+    };
+
+    section.addEventListener('wheel', onWheel, { passive: false });
+    section.addEventListener('touchstart', onTouchStart, { passive: true });
+    section.addEventListener('touchmove', onTouchMove, { passive: false });
+    section.addEventListener('touchend', onTouchEnd, { passive: true });
+    section.addEventListener('touchcancel', onTouchEnd, { passive: true });
+
+    return () => {
+      section.removeEventListener('wheel', onWheel);
+      section.removeEventListener('touchstart', onTouchStart);
+      section.removeEventListener('touchmove', onTouchMove);
+      section.removeEventListener('touchend', onTouchEnd);
+      section.removeEventListener('touchcancel', onTouchEnd);
     };
   }, []);
 
@@ -183,7 +292,7 @@ export function OurStaysSection() {
             e.currentTarget.scrollLeft = 0;
           }
         }}
-        className="h-lvh-screen relative min-h-[620px] w-full overflow-hidden bg-obsidian select-none"
+        className="h-lvh-screen relative min-h-[620px] w-full overflow-hidden bg-obsidian select-none [touch-action:pan-y]"
       >
         {/* Full-screen backdrop transitions */}
         <StaggeredBackdropWipe
